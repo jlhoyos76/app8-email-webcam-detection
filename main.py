@@ -4,6 +4,8 @@ import time
 from emailing import send_email
 import glob
 
+from threading import Thread
+
 
 video = cv2.VideoCapture(0)  # 0 para usar la cámara instalada
 time.sleep(1)
@@ -13,6 +15,15 @@ first_frame =None
 status_list = []
 count = 1
 
+
+def clean_folder()
+    print("Inicio de limpieza")
+    images = glob.glob("images/*.png")
+    for image in images:
+        os.remove(image)
+    print("Fin de limpieza")
+
+
 while True:
     status = 0 # flag para controlar cuantos email se envían
     check, frame = video.read()
@@ -21,7 +32,7 @@ while True:
 
     # convertimos la imagen a gris para que el frame no tenga tantos datos
     gray_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-    # Aplicamos desenfeque gausiano que facilita los cálculos
+    # Aplicamos desenfoque gausiano que facilita los cálculos
     gray_frame_gau = cv2.GaussianBlur(gray_frame, (21, 21), 0)
 
     # el marco gray_frame_gauss lo fijamos
@@ -62,7 +73,17 @@ while True:
 
     #el objeto sale del marco enviamos el email
     if status_list[0] == 1 and status_list[1] == 0:
-        send_email(image_with_object, "Nuevo cliente")
+        # Antes de usar hilos (threads)
+        #   send_email(image_with_object, "Nuevo cliente")
+        #   clean_folder()
+
+        # Preparamos los hilos
+        email_thread =Thread(target=send_email, args=(image_with_object, "Nuevo cliente", ))
+        email_thread.daemon = True
+        clean_thread = Thread(target=clean_folder)
+        clean_thread.daemon = True
+        # Arrancamos los hilos
+        email_thread.start()
 
     print(status_list)
     cv2.imshow("Video", frame)
@@ -74,3 +95,10 @@ while True:
 
 # liberar el video y la cámara se apaga
 video.release()
+
+#limpiando la carpeta cuando termina el video conseguimos que se sigan enviando correos sin miedo a que se borre la imagen
+lean_thread.start()
+
+
+if __name__ == "__main::":
+    send_email(image_path="images/19.png", message="Hola")
